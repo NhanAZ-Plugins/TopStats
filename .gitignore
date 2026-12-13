@@ -1,8 +1,7 @@
 # Ignore vendor folder
 /vendor/
 
-# Ignore Composer dependencies
-/composer.lock
+# Ignore installed Composer dependencies
 .text
 extract.php
 
