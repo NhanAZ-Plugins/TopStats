@@ -29,13 +29,26 @@ jobs:
         run: php vendor/bin/doctum.php update doctum.php
 
       - name: Deploy to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth=1 --branch gh-pages https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} gh-pages
-          rm -rf gh-pages/*
-          cp -r build/api/* gh-pages/
-          cd gh-pages
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add .
-          git commit -m "Update API docs" || echo "No changes"
-          git push
+          set -euo pipefail
+          test -d build/api
+          publish_dir="$RUNNER_TEMP/topstats-pages"
+          git init --initial-branch=gh-pages "$publish_dir"
+          git -C "$publish_dir" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git -C "$publish_dir" ls-remote --exit-code --heads origin refs/heads/gh-pages > /dev/null; then
+            git -C "$publish_dir" fetch --depth=1 origin gh-pages
+            git -C "$publish_dir" reset --hard FETCH_HEAD
+            git -C "$publish_dir" rm -r --ignore-unmatch .
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+          fi
+          cp -a build/api/. "$publish_dir/"
+          git -C "$publish_dir" config user.name github-actions
+          git -C "$publish_dir" config user.email actions@github.com
+          git -C "$publish_dir" add -A
+          if git -C "$publish_dir" diff --cached --quiet; then exit 0; fi
+          git -C "$publish_dir" commit -m "Update API docs"
+          git -C "$publish_dir" push origin HEAD:refs/heads/gh-pages
