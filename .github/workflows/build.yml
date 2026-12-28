@@ -28,9 +28,9 @@ jobs:
           pm-version-major: '5'
           install-path: ./.php-bin
 
-      - name: Build with DevTools v4.2.0
+      - name: Build with DevTools latest
         id: devtools
-        uses: AxolotlBucketLabs/DevTools@b5331500e965ece802a81a066045340b625ac41b # v4.2.0
+        uses: AxolotlBucketLabs/DevTools@latest
         with:
           prepare-dependencies: true
 
